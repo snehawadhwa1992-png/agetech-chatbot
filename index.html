@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgeTech Design Learning Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e25a3c;
+            --primary-dark: #c44a2f;
+            --bg-main: #f5f5f4;
+            --bg-card: #ffffff;
+            --bg-secondary: #fafaf9;
+            --text-main: #1a1a1a;
+            --text-dim: #6b7280;
+            --accent: #e25a3c;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--bg-card);
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: var(--bg-secondary);
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .message {
+            display: flex;
+            gap: 14px;
+            max-width: 900px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .bubble {
+            padding: 16px 20px;
+            border-radius: 14px;
+            line-height: 1.7;
+            font-size: 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .user .bubble {
+            background: #fef2f2;
+            border-color: var(--primary);
+        }
+
+        .insight-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .insight-card h4 {
+            color: var(--primary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .insight-card p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        .question-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-section h3 {
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-label, .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .radio-label:hover, .checkbox-label:hover {
+            border-color: var(--primary);
+            background: #fef2f2;
+        }
+
+        .radio-label input, .checkbox-label input {
+            margin-top: 2px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .feedback-card {
+            background: var(--bg-card);
+            border-left: 4px solid var(--warning);
+            border: 1px solid var(--border);
+            border-left-width: 4px;
+            padding: 20px;
+            margin-top: 16px;
+            border-radius: 8px;
+        }
+
+        .feedback-card.success {
+            border-left-color: var(--success);
+        }
+
+        .feedback-card h4 {
+            color: var(--warning);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .feedback-card.success h4 {
+            color: var(--success);
+        }
+
+        .feedback-card p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-dim);
+        }
+
+        .typing {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.6;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .input-area {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 20px 32px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 80px;
+            max-height: 200px;
+            transition: all 0.2s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-card);
+        }
+
+        button {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+        }
+
+        .btn-continue {
+            background: var(--bg-card);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-continue:hover:not(:disabled) {
+            background: #fef2f2;
+        }
+
+        .report-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-top: 20px;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-overall-header {
+            background: linear-gradient(135deg, #e25a3c 0%, #c44a2f 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+
+        .report-overall-header h2 {
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .report-description {
+            font-size: 16px;
+            opacity: 0.95;
+            margin-bottom: 16px;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .report-type,
+        .report-date {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 6px 0;
+        }
+
+        .report-summary {
+            background: var(--bg-secondary);
+            padding: 24px 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-summary h3 {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .report-summary p {
+            color: var(--text-dim);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .report-principle-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 20px 24px;
+        }
+
+        .report-principle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .report-principle-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .report-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .report-insight-section {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .report-insight-title {
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .report-insight-text {
+            font-style: italic;
+            color: var(--text-dim);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .report-section-label {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            margin-top: 16px;
+        }
+
+        .report-eval-section {
+            margin-bottom: 16px;
+        }
+
+        .report-eval-answer {
+            background: white;
+            padding: 14px 18px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+
+        .report-reflection-section {
+            margin-bottom: 16px;
+        }
+
+        .report-reflection-text {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.7;
+            border: 1px solid var(--border);
+        }
+
+        .report-alignment-good {
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .report-alignment-moderate {
+            color: var(--warning);
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .report-improvement-section {
+            margin-bottom: 16px;
+        }
+
+        .report-improvement-text {
+            background: #fff3cd;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.7;
+            border: 2px solid var(--warning);
+        }
+
+        .report-next-steps {
+            background: var(--bg-secondary);
+            padding: 28px 40px;
+            margin: 24px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+        }
+
+        .report-next-steps h3 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .report-next-steps p {
+            color: var(--text-main);
+            font-size: 15px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .report-next-steps ul {
+            list-style-position: inside;
+            color: var(--text-main);
+            line-height: 1.8;
+        }
+
+        .report-next-steps li {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .report-print-btn,
+        .report-copy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .report-print-btn:hover,
+        .report-copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .report-footer {
+            background: var(--bg-secondary);
+            padding: 24px 40px;
+            border-top: 2px solid var(--border);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .report-footer p {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .header,
+            .input-area,
+            .report-actions,
+            button:not(.report-print-btn):not(.report-copy-btn) {
+                display: none !important;
+            }
+            .chat-container {
+                padding: 0;
+            }
+            .report-container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px 24px;
+            }
+
+            .chat-container {
+                padding: 24px 20px;
+            }
+
+            .input-area {
+                padding: 16px 20px;
+            }
+
+            .message {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AgeTech Design Learning Assistant</h1>
+        <p>Interactive learning • Evidence-based insights • Personalized feedback</p>
+    </div>
+
+    <div class="chat-container" id="chatContainer"></div>
+
+    <div class="input-area" id="inputArea" style="display: none;">
+        <div class="input-wrapper">
+            <label class="input-label" id="inputLabel"></label>
+            <textarea id="textInput" placeholder="Share your thoughts..."></textarea>
+        </div>
+        <button id="sendBtn">Submit</button>
+    </div>
+
+    <script>
+        // ===== EVALUATION QUESTIONS =====
+        const EVALUATION_QUESTIONS = {
+            "Learning Infrastructure": {
+                "progressive_learning": {
+                    question: "Does your product provide a structured learning path or guided progression for new users?",
+                    options: [
+                        { text: "Yes, we have clear progressive onboarding with staged feature introduction", points: 3 },
+                        { text: "Partially, we have some guidance but could be more structured", points: 1 },
+                        { text: "No, users need to explore and figure things out on their own", points: 0 }
+                    ]
+                },
+                "safe_practice": {
+                    question: "Does your product offer a practice or sandbox mode where users can explore without consequences?",
+                    options: [
+                        { text: "Yes, we provide safe practice environments for risky features", points: 3 },
+                        { text: "Partially, some features have undo/reset but not comprehensive", points: 1 },
+                        { text: "No, users work with real data/settings from the start", points: 0 }
+                    ]
+                },
+                "contextual_help": {
+                    question: "Does your product provide help at the point of need, or do users need to search for help?",
+                    options: [
+                        { text: "Yes, contextual help appears exactly where and when users need it", points: 3 },
+                        { text: "Partially, we have help but users must click or search for it", points: 1 },
+                        { text: "No, users must leave the context to find help documentation", points: 0 }
+                    ]
+                }
+            },
+            "Agency and Autonomy": {
+                "transparency": {
+                    question: "Does your product explain WHY it makes automated recommendations or takes automated actions?",
+                    options: [
+                        { text: "Yes, we clearly explain the reasoning behind all automated decisions", points: 3 },
+                        { text: "Partially, we provide some explanation but not consistently", points: 1 },
+                        { text: "No, automated actions happen without explanation to users", points: 0 }
+                    ]
+                },
+                "user_control": {
+                    question: "Can users control, customize, or disable automated features in your product?",
+                    options: [
+                        { text: "Yes, all automated features can be controlled or disabled by users", points: 3 },
+                        { text: "Partially, some automated features can be customized", points: 1 },
+                        { text: "No, automated features are forced and cannot be disabled", points: 0 }
+                    ]
+                }
+            },
+            "Holistic Wellbeing": {
+                "social_connection": {
+                    question: "Does your product support meaningful social connection, not just safety monitoring?",
+                    options: [
+                        { text: "Yes, we actively facilitate social interaction and relationship building", points: 3 },
+                        { text: "Partially, we have some social features but focus more on monitoring", points: 1 },
+                        { text: "No, we focus primarily on safety and monitoring", points: 0 }
+                    ]
+                },
+                "purpose_identity": {
+                    question: "Does your product support users' sense of purpose and identity beyond health/safety?",
+                    options: [
+                        { text: "Yes, we help users pursue meaningful goals and maintain their identity", points: 3 },
+                        { text: "Partially, we support some personal goals but primarily focus on health", points: 1 },
+                        { text: "No, we focus exclusively on health, safety, and functional needs", points: 0 }
+                    ]
+                }
+            },
+            "Meaningful Engagement": {
+                "intrinsic_motivation": {
+                    question: "Does your product design for intrinsic motivation (purpose, mastery, joy) or extrinsic rewards (streaks, points)?",
+                    options: [
+                        { text: "Primarily intrinsic - we support personal goals and meaningful outcomes", points: 3 },
+                        { text: "Mixed - we use both intrinsic and extrinsic motivators", points: 1 },
+                        { text: "Primarily extrinsic - we rely on streaks, points, and gamification", points: 0 }
+                    ]
+                },
+                "respectful_engagement": {
+                    question: "Does your product respect users' time and allow graceful exits without guilt or pressure?",
+                    options: [
+                        { text: "Yes, users can easily pause or exit without losing progress or facing pressure", points: 3 },
+                        { text: "Partially, we allow exits but use some retention tactics", points: 1 },
+                        { text: "No, we use streaks, FOMO, or pressure tactics to maximize time spent", points: 0 }
+                    ]
+                }
+            },
+            "Adaptation and Accessibility": {
+                "adaptive_interfaces": {
+                    question: "Does your product adapt to users' changing abilities, or do users need to adapt to the product?",
+                    options: [
+                        { text: "Yes, our product adapts interfaces and features as users' needs change", points: 3 },
+                        { text: "Partially, we offer some adjustable settings but limited adaptation", points: 1 },
+                        { text: "No, users must adapt to our fixed interface and features", points: 0 }
+                    ]
+                },
+                "multiple_modalities": {
+                    question: "Does your product offer multiple ways to accomplish tasks (visual, voice, touch)?",
+                    options: [
+                        { text: "Yes, users can choose from multiple interaction modes for key tasks", points: 3 },
+                        { text: "Partially, we offer some alternatives but not comprehensively", points: 1 },
+                        { text: "No, there's only one way to interact with our product", points: 0 }
+                    ]
+                }
+            }
+        };
+
+        // ===== INSIGHTS DATABASE =====
+        const INSIGHTS_DB = {
+            "Learning Infrastructure": [
+                {
+                    id: "progressive_learning",
+                    insight: "Most products offer features without structured learning paths. Seniors need progressive skill-building with clear next steps.",
+                    explanation: {
+                        hardware: "For hardware devices, progressive learning means introducing device modes or features gradually. Instead of explaining every button on day one, focus on the one essential function, then introduce advanced features as users gain confidence.",
+                        software: "When a product dumps all features on users at once, it creates cognitive overload. Research shows that older adults prefer learning in stages - master the basics first, then gradually layer in advanced features. Think of it like learning to drive: you don't learn parallel parking on day one.",
+                        service: "For programs and services, progressive learning means starting with core activities before introducing optional elements. Let participants master the basics before offering advanced workshops or specialized sessions."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about how your device introduces modes or features to new users. Walk me through the first-time experience - what do users learn first, and how do they progress to advanced features?",
+                        software: "Think about how your product introduces features to new users. Walk me through the first-time experience - what do users see first, and how do they discover advanced capabilities?",
+                        service: "Think about how your program introduces activities to new participants. Walk me through the first session - what do participants learn first, and how does complexity build over time?"
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently doesn't have structured learning progression. How could you add guided stages to help users build confidence? Think about: What's the most essential function to teach first? How could you introduce additional features gradually?",
+                        software: "Your product currently doesn't have structured learning progression. How could you add guided onboarding with staged feature introduction? Think about: What's the core workflow users need first? How could you layer in advanced features over time?",
+                        service: "Your program currently doesn't have structured learning progression. How could you design sessions that build skills gradually? Think about: What should participants master in session 1? How could you sequence more complex activities?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["progressive", "stages", "gradually", "step by step", "onboarding", "guided", "beginner", "advanced", "unlock", "layer", "sequence", "build up", "introduce", "first", "then", "levels", "tiers", "basics", "foundation", "master", "walkthrough", "tutorial"],
+                        negative: ["all at once", "everything available", "full access", "no structure", "figure it out", "immediate", "dump", "overwhelming", "thrown in"]
+                    },
+                    feedback: {
+                        low: "Your response suggests features are presented all at once. Consider: How might you sequence features based on skill level? What could users learn first before accessing advanced capabilities?",
+                        medium: "You have some structure, but there's opportunity to be more intentional. Think about: What's the absolute minimum users need on day 1? How could you celebrate when they're ready for the next level?",
+                        high: "Great! You're thinking about progressive learning. Continue exploring how users transition between stages."
+                    }
+                },
+                {
+                    id: "safe_practice",
+                    insight: "Fear of making mistakes prevents exploration. Older adults need safe practice environments where actions don't have real consequences.",
+                    explanation: {
+                        hardware: "'What if I break something?' This fear stops older adults from exploring devices. They worry about damaging hardware, losing saved settings, or triggering functions they can't reverse. Devices that offer a 'demo mode' or practice environment - where users can experiment without consequences - dramatically accelerate learning and build confidence.",
+                        software: "'What if I break something?' This fear stops older adults from exploring products. They worry about deleting important data, sending messages to wrong people, or permanently messing up settings. Products that provide safe practice spaces - sandboxes, preview modes, easy undo - dramatically accelerate learning because users can experiment without anxiety.",
+                        service: "'What if I embarrass myself?' This fear stops older adults from participating fully in programs. They worry about doing things wrong in front of others or falling behind. Programs that offer low-stakes practice opportunities - like observation sessions, small group trials, or private practice time - dramatically increase engagement."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about the 'scary' features in your device - the ones where users might fear making mistakes. Describe whether users can practice these safely before using them for real.",
+                        software: "Think about the 'scary' features in your product - the ones where users might fear making mistakes (like deleting data, sending messages, or changing settings permanently). Describe whether users can practice these safely.",
+                        service: "Think about the activities in your program that might intimidate newcomers. Describe whether participants can try these in a low-stakes way before doing them 'for real'."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently doesn't offer safe practice opportunities. How could you add a demo or practice mode? Think about: Which features are scary to new users? How could they try these without real consequences?",
+                        software: "Your product currently doesn't offer safe practice opportunities. How could you add a sandbox or preview mode? Think about: Which features are scary to new users (like deleting, sending, or permanent changes)? How could they try these safely?",
+                        service: "Your program currently doesn't offer low-stakes practice. How could you let newcomers try activities without pressure? Think about: Which activities intimidate new participants? How could you create safe ways to practice?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["practice", "sandbox", "demo", "preview", "test", "try", "undo", "reset", "safe", "no consequences", "reversible", "demo mode", "trial", "simulation", "experiment", "explore", "without risk"],
+                        negative: ["no practice", "real data", "permanent", "can't undo", "immediate", "live", "no safety", "irreversible", "no way back"]
+                    },
+                    feedback: {
+                        low: "It sounds like users work with real data or settings immediately. Consider: Which actions feel risky to users? Could you create a practice mode where nothing permanent happens? Even a simple 'undo' feature can dramatically reduce anxiety.",
+                        medium: "You have some safety features, but could go further. Think about: Are users explicitly told when they're in a 'safe zone'? Can they practice ALL scary features, or just some? Make the safety more visible and comprehensive.",
+                        high: "Great awareness of risky features! Continue exploring how to make practice modes more visible and accessible to new users."
+                    }
+                },
+                {
+                    id: "contextual_help",
+                    insight: "Older adults struggle when help requires leaving their current task. They need support at the exact moment and location where they're stuck.",
+                    explanation: {
+                        hardware: "When users encounter a confusing button or mode, they need help right there - not in a manual they left in another room or buried in settings. The best devices show context-sensitive tips or tooltips exactly where users need them, without requiring them to remember to search for help later.",
+                        software: "Traditional help systems require users to stop what they're doing, search through documentation, find the relevant article, understand it, then return to their task and remember what to do. Older adults benefit more from just-in-time help that appears exactly where they need it - tooltips on hover, inline explanations, or 'learn more' links that expand without navigation.",
+                        service: "When participants feel confused or stuck during an activity, they need support immediately - not after class when they've forgotten the question. The best programs have facilitators who circulate and offer help proactively, or provide quick reference cards participants can check without interrupting the flow."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about when users get stuck with your device. Describe how they get help - do they need to put the device down and find a manual, or does help appear where they need it?",
+                        software: "Think about when users get stuck in your product. Describe how they get help - do they need to leave their current screen and search documentation, or does help appear contextually where they are?",
+                        service: "Think about when participants get confused during your program. Describe how they get help - do they have to wait until after class to ask, or is support available immediately when they need it?"
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently requires users to seek help elsewhere. How could you provide help at the point of need? Think about: Where do users typically get stuck? Could you add tooltips, indicators, or on-device help for those moments?",
+                        software: "Your product currently requires users to leave their task to find help. How could you provide contextual help? Think about: Where do users typically get stuck? Could you add inline help, tooltips, or expandable explanations right there?",
+                        service: "Your program currently requires participants to wait for help. How could you provide immediate support? Think about: When do participants typically get confused? Could you add quick reference materials, circulating help, or peer buddies?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["contextual", "inline", "tooltip", "right there", "point of need", "just-in-time", "where they are", "immediate", "on-screen", "embedded", "hover", "expandable", "without leaving"],
+                        negative: ["search", "manual", "documentation", "separate", "leave", "navigate away", "find help", "look up", "external"]
+                    },
+                    feedback: {
+                        low: "Your help system requires users to leave their context. Consider: Where exactly do users get stuck? Could you put small help hints or explanations right at those spots, so they don't have to search?",
+                        medium: "You have some contextual help, but could make it more accessible. Think about: Is help visible without requiring clicks? Do users know it's there? Could you make it more proactive?",
+                        high: "Great contextual help strategy! Continue exploring how to make help even more discoverable and seamlessly integrated into the user's flow."
+                    }
+                }
+            ],
+            "Agency and Autonomy": [
+                {
+                    id: "transparency",
+                    insight: "Older adults want to understand and control what technology does. Opaque algorithms create distrust.",
+                    explanation: {
+                        hardware: "For devices that make automatic adjustments - like volume controls, brightness, or mode switching - users want to know what's happening. When your device changes settings automatically, does it show a notification? Can users see what triggered the change and manually override it?",
+                        software: "Many products make automated decisions invisibly - recommending content, filtering results, suggesting actions - without explaining why. For older adults who didn't grow up with algorithms, this feels unsettling. They want transparency: show me why you're recommending this, let me see what data you're using, give me the option to disagree.",
+                        service: "For programs, transparency means clear communication about how decisions are made - who gets into which group, how activities are chosen, why certain recommendations are made. Users want to understand the reasoning and have input."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about the automatic adjustments your device makes. Describe how it communicates these changes to users and whether they can override them.",
+                        software: "Think about the automated recommendations or actions your product takes. Describe how you explain the reasoning to users and whether they can customize the logic.",
+                        service: "Think about decisions your program makes (groupings, schedules, recommendations). Describe how you explain the reasoning to participants and how they can provide input."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently doesn't explain automated adjustments. How could you add transparency? Think about: What notifications could show when settings change automatically? How could users see why the change happened and override it?",
+                        software: "Your product currently doesn't explain automated decisions. How could you add transparency? Think about: How could you show 'We're recommending X because Y'? How could users customize or override the logic?",
+                        service: "Your program currently doesn't explain decision-making. How could you add transparency? Think about: How could you communicate why certain decisions are made? How could participants provide input on choices?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["explain", "show why", "transparent", "because", "reasoning", "override", "manual control", "disable", "customize", "notify", "visible", "see", "understand", "tell", "inform", "clarify", "show", "reveal"],
+                        negative: ["automatic", "hidden", "black box", "can't override", "no explanation", "opaque", "mysterious", "forced", "can't change", "no control"]
+                    },
+                    feedback: {
+                        low: "Your automation sounds opaque. Consider: What drives your automatic adjustments? Could you show users the 'why' behind decisions? Can they disagree with the system?",
+                        medium: "You have some transparency, but users might not feel fully in control. Think about: Is the 'why' visible without extra clicks? Can users modify the logic?",
+                        high: "Great transparency! Continue exploring how to make explanations even simpler for users."
+                    }
+                },
+                {
+                    id: "user_control",
+                    insight: "Automated features that can't be disabled feel paternalistic. Older adults want the choice to use automation or not.",
+                    explanation: {
+                        hardware: "Some devices force automation without giving users a choice - automatic brightness that can't be disabled, modes that switch without permission, or 'helpful' features that can't be turned off. This feels disrespectful, as if the device knows better than the user. The best devices make automation optional: offer it, explain the benefits, but let users choose whether to enable it.",
+                        software: "Many products force 'smart' features on users - auto-correct, content filtering, suggested replies, predictive features - without offering a way to disable them. This feels controlling, especially to older adults who value autonomy. The best products make every automated feature optional, with clear controls to customize or disable it completely.",
+                        service: "Some programs assign participants to groups, set schedules, or make recommendations without asking for input. This feels paternalistic, as if the program knows better than participants what they need. The best programs give participants choice in how they engage - which groups to join, which sessions to attend, which level of support they want."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about the automated features in your device. Describe which ones users can control, customize, or disable, and which ones are forced on everyone.",
+                        software: "Think about the automated features in your product (auto-correct, filtering, suggestions, recommendations). Describe which ones users can control, customize, or disable, and which ones are forced.",
+                        service: "Think about the programmatic decisions in your service (groupings, schedules, recommendations). Describe where participants have choice and where decisions are made for them."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently forces some automated features. How could you give users more control? Think about: Which automated features should be optional? How could users easily enable/disable them? What settings need to be more accessible?",
+                        software: "Your product currently forces some automated features. How could you give users more control? Think about: Which 'smart' features should be optional? How could users customize the level of automation? Where should you add disable options?",
+                        service: "Your program currently makes some decisions for participants. How could you give them more agency? Think about: Where could participants have input on groupings? How could they customize their level of engagement? What choices should be theirs?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["optional", "disable", "turn off", "customize", "control", "choose", "settings", "preferences", "adjust", "toggle", "enable", "user choice", "their decision"],
+                        negative: ["forced", "required", "mandatory", "can't disable", "no choice", "no control", "permanent", "locked", "imposed"]
+                    },
+                    feedback: {
+                        low: "Your automated features sound forced on users. Consider: Which automation feels paternalistic? Could you make features opt-in rather than forced? How could you respect user autonomy while still offering helpful automation?",
+                        medium: "You offer some control, but could expand user choice. Think about: Are settings easy to find? Can users disable automation completely if they want? Make control more accessible and comprehensive.",
+                        high: "Great respect for user autonomy! Continue exploring how to make control options even more discoverable and easy to use."
+                    }
+                }
+            ],
+            "Holistic Wellbeing": [
+                {
+                    id: "social_connection",
+                    insight: "Most AgeTech focuses on safety monitoring rather than meaningful social connection. Older adults need technology that facilitates relationships, not just tracks their status.",
+                    explanation: {
+                        hardware: "Many wearable devices monitor health metrics and alert caregivers to problems, treating seniors as patients to be watched rather than people with social needs. The best devices go beyond monitoring to actively facilitate connection - enabling easy video calls with family, sharing moments with friends, or participating in group activities.",
+                        software: "Many aging-focused apps prioritize medication reminders and fall alerts over helping users maintain friendships, pursue hobbies, or engage with their communities. While safety matters, reducing someone's digital life to health monitoring is dehumanizing. The best products help users stay connected to what makes life meaningful - friends, interests, and community.",
+                        service: "Programs designed for older adults often emphasize safety and healthcare management over social engagement and community building. While physical wellbeing matters, research shows that social connection is equally critical to healthy aging. The best programs create genuine opportunities for friendship, shared activities, and meaningful participation in community life."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about what your device helps users accomplish. Beyond health and safety monitoring, describe how it supports users' social connections and relationships with others.",
+                        software: "Think about what your product helps users accomplish. Beyond health and safety features, describe how it supports users' social connections and participation in communities they care about.",
+                        service: "Think about what your program helps participants accomplish. Beyond health and wellness activities, describe how it supports genuine friendship building and community belonging."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently focuses primarily on safety monitoring. How could you add features that support social connection? Think about: How could users easily connect with friends or family? What shared activities could the device facilitate? How could it help users maintain meaningful relationships?",
+                        software: "Your product currently focuses primarily on safety and health. How could you add features that support social connection? Think about: How could users find and connect with others who share their interests? What community features could you add? How could you help users maintain meaningful relationships?",
+                        service: "Your program currently focuses primarily on health and safety. How could you add opportunities for genuine social connection? Think about: How could participants form real friendships? What shared experiences could build community? How could you support relationships beyond scheduled activities?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["social", "connection", "community", "friends", "relationships", "shared", "together", "belonging", "interact", "communicate", "group", "participate", "engage with others", "build relationships"],
+                        negative: ["monitor", "track", "alert", "surveillance", "only safety", "just health", "isolated", "alone", "no social", "individual only"]
+                    },
+                    feedback: {
+                        low: "Your product seems focused on monitoring and safety. Consider: How could you facilitate actual social interaction? What would help users maintain meaningful relationships? Social connection is as important as physical health for aging well.",
+                        medium: "You have some social features, but they might be secondary. Think about: Are social connections as easy to access as health features? Do users actually form relationships through your product, or just exchange information?",
+                        high: "Great focus on social wellbeing! Continue exploring how to make social features even more central to the user experience."
+                    }
+                },
+                {
+                    id: "purpose_identity",
+                    insight: "Many products treat older adults as problems to be solved rather than people with purposes, interests, and identities. Technology should support who they are, not just what they need help with.",
+                    explanation: {
+                        hardware: "Devices marketed to seniors often emphasize limitations - 'for people who have trouble with...' or 'when you can't...' This framing reinforces negative stereotypes and reduces people to their deficits. The best devices support users' identities and goals - whether that's being a photographer, staying politically engaged, or maintaining independence - not just managing decline.",
+                        software: "Many aging-focused products assume users' primary identity is 'elderly person with health issues' rather than 'photographer,' 'volunteer,' 'grandparent,' 'activist,' or whatever matters to them. This narrow framing is demeaning. The best products help users pursue what gives their life meaning - creative expression, learning, contribution to causes they care about - while also supporting health when needed.",
+                        service: "Programs for older adults often center entirely on health education, safety, and managing chronic conditions. While important, this reduces participants to their medical needs and ignores their continued growth, learning, interests, and contributions. The best programs help participants pursue meaningful goals, develop new skills, and maintain identities beyond 'senior citizen' or 'patient.'"
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about how your device positions users. Describe whether it primarily frames them around limitations and deficits, or whether it supports their identities, interests, and purposes beyond health management.",
+                        software: "Think about how your product frames users. Describe whether it primarily treats them as 'elderly people with problems' or supports their full identities - their interests, purposes, and roles that matter to them.",
+                        service: "Think about how your program frames participants. Describe whether activities primarily center on health/safety or support participants' broader identities, interests, and sense of purpose in life."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently frames users primarily around health needs and limitations. How could you support their full identities? Think about: What interests, hobbies, or purposes do your users have? How could the device support those pursuits? How could you avoid deficit-based framing?",
+                        software: "Your product currently frames users primarily as 'elderly with health needs.' How could you support their full identities? Think about: What roles and purposes matter to your users beyond health? How could you help them pursue creative, social, or learning goals? How could you frame features more positively?",
+                        service: "Your program currently centers primarily on health and safety needs. How could you support participants' full identities and purposes? Think about: What meaningful goals might participants have beyond health? How could you support continued growth and contribution? What interests and passions could you help them pursue?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["identity", "purpose", "interests", "goals", "passions", "hobbies", "roles", "meaning", "contribution", "growth", "learning", "creative", "engaged", "active life"],
+                        negative: ["limitations", "deficits", "can't", "problems", "decline", "only health", "patient", "just safety", "disease management"]
+                    },
+                    feedback: {
+                        low: "Your product seems to frame users primarily around health problems and limitations. Consider: What gives users' lives meaning beyond managing health? How could you support their identities as whole people with purposes and interests?",
+                        medium: "You acknowledge some user interests, but health/safety might dominate. Think about: Do users feel empowered to pursue their own goals, or just manage problems? Could you reframe features more positively?",
+                        high: "Great respect for users' full identities! Continue exploring how to support their sense of purpose and meaning in life."
+                    }
+                }
+            ],
+            "Meaningful Engagement": [
+                {
+                    id: "intrinsic_motivation",
+                    insight: "Most digital products use extrinsic motivators (streaks, points, badges) that manipulate behavior. Older adults prefer intrinsic motivation tied to personal meaning, mastery, and joy.",
+                    explanation: {
+                        hardware: "Some fitness trackers and smart devices gamify everything with points, badges, and competitive leaderboards. While this works for some younger users, older adults often find it manipulative or meaningless. They're motivated by actual health improvements, maintaining independence, or connecting with grandchildren - not by collecting digital badges or beating strangers on a leaderboard.",
+                        software: "Many apps use 'streak' mechanics, endless notifications, and FOMO tactics to maximize time spent on the platform. These dark patterns feel manipulative to older adults who value their time and don't want to be psychologically coerced. The best products help users achieve meaningful outcomes efficiently - learn something, stay connected, accomplish a goal - rather than maximizing engagement metrics.",
+                        service: "Some programs use competitions, public rankings, and reward systems that work against older adults' intrinsic motivation. Research shows seniors are motivated by personal improvement, social connection, and sense of purpose - not by winning competitions or earning external rewards. The best programs celebrate individual progress and meaningful participation rather than creating competitive hierarchies."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about what motivates users to engage with your device. Describe whether you primarily rely on intrinsic motivators (personal goals, meaningful outcomes, mastery) or extrinsic ones (points, streaks, badges, competition).",
+                        software: "Think about what motivates users to engage with your product. Describe whether you primarily rely on intrinsic motivators (achieving personal goals, learning, meaningful connection) or extrinsic ones (streaks, points, leaderboards, notifications).",
+                        service: "Think about what motivates participants to engage with your program. Describe whether you primarily emphasize intrinsic motivators (personal growth, meaningful activities, social connection) or extrinsic ones (competitions, public rankings, rewards)."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently relies on extrinsic motivators like points and badges. How could you shift toward intrinsic motivation? Think about: What meaningful outcomes do users actually care about? How could you help them track personal progress toward their own goals? How could you reduce gamification in favor of genuine purpose?",
+                        software: "Your product currently relies on extrinsic motivators like streaks and points. How could you shift toward intrinsic motivation? Think about: What meaningful outcomes do users want to achieve? How could you help them pursue personal goals without manipulation? What would respect their autonomy and time?",
+                        service: "Your program currently uses extrinsic motivators like competitions and rankings. How could you shift toward intrinsic motivation? Think about: What meaningful experiences do participants want? How could you celebrate personal growth rather than competitive performance? What would honor individual purposes and goals?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["meaningful", "purpose", "personal goals", "intrinsic", "mastery", "growth", "achievement", "autonomy", "joy", "satisfaction", "their goals", "what matters", "progress"],
+                        negative: ["streaks", "points", "badges", "leaderboard", "compete", "beat others", "ranking", "external rewards", "manipulation", "FOMO", "keep them engaged"]
+                    },
+                    feedback: {
+                        low: "Your motivation system sounds heavily gamified with external rewards. Consider: What do users actually want to achieve? How could you support their personal goals rather than manipulating engagement through points and streaks?",
+                        medium: "You mix intrinsic and extrinsic motivators. Think about: Do the extrinsic elements serve users' goals, or your engagement metrics? Could you reduce manipulation tactics and trust users to engage for meaningful reasons?",
+                        high: "Great focus on intrinsic motivation! Continue exploring how to help users pursue personally meaningful goals."
+                    }
+                },
+                {
+                    id: "respectful_engagement",
+                    insight: "Many products use dark patterns to maximize time spent (infinite scroll, loss aversion, guilt). Older adults want to accomplish goals efficiently and exit gracefully.",
+                    explanation: {
+                        hardware: "Some devices make it difficult to turn off notifications, exit modes, or stop sessions - using tactics that pressure continued engagement. Older adults have limited energy and value their time. They want devices that help them accomplish something meaningful, then let them move on with their day without guilt or pressure.",
+                        software: "Many apps use infinite scrolling, 'you'll lose your streak!' warnings, and notification bombardment to keep users engaged as long as possible. These manipulative patterns disrespect older adults' time and autonomy. The best products help users accomplish their goals efficiently, save their progress automatically, and make it easy to leave and return without penalty or guilt.",
+                        service: "Some programs create pressure to attend everything, participate constantly, or keep up with others - making participants feel guilty if they need to skip sessions or take breaks. Older adults want structured engagement on their own terms. The best programs respect participants' schedules, allow flexible participation, and make it easy to pause and return without losing their place or facing social pressure."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about how users end their sessions with your device. Describe whether they can easily stop and return later without pressure, penalties, or guilt, or whether the device uses tactics to extend engagement.",
+                        software: "Think about how users exit your product. Describe whether they can easily leave and return without losing progress or facing manipulation (streak warnings, guilt messages, FOMO tactics), or whether you use retention tactics.",
+                        service: "Think about how participants pause or skip sessions in your program. Describe whether they can take breaks without guilt, social pressure, or losing their place, or whether you create pressure for constant attendance."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently uses pressure tactics to extend engagement. How could you enable graceful exits? Think about: How could users easily pause and resume without penalties? What notifications could you eliminate? How could you respect their time and energy limits?",
+                        software: "Your product currently uses retention tactics like streaks and FOMO. How could you enable graceful exits? Think about: How could users leave and return without guilt or loss? What manipulative patterns could you remove? How could you automatically save progress and make pausing effortless?",
+                        service: "Your program currently creates pressure for constant participation. How could you allow flexible engagement? Think about: How could participants skip sessions without guilt? What would let them pause and return easily? How could you honor their need for autonomy in participation?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["graceful exit", "easy to leave", "save progress", "pause", "return anytime", "no pressure", "no guilt", "respect time", "flexible", "on their terms", "autonomous"],
+                        negative: ["streak", "lose progress", "FOMO", "guilt", "pressure", "must attend", "can't stop", "infinite scroll", "constant notifications", "manipulation", "maximize time"]
+                    },
+                    feedback: {
+                        low: "Your engagement tactics sound manipulative and pressure-filled. Consider: How do you respect users' time and autonomy? Could you eliminate streaks, guilt messages, and FOMO tactics? What would help users accomplish goals efficiently and exit with dignity?",
+                        medium: "You allow some flexibility, but might use retention tactics. Think about: Do users feel truly free to leave, or somewhat pressured to stay? Could you make exits even easier and remove any guilt-inducing patterns?",
+                        high: "Great respect for users' time and autonomy! Continue exploring how to help users accomplish meaningful goals efficiently."
+                    }
+                }
+            ],
+            "Adaptation and Accessibility": [
+                {
+                    id: "adaptive_interfaces",
+                    insight: "Most products require users to adapt to a fixed interface. For older adults whose abilities change over time, products should adapt to them.",
+                    explanation: {
+                        hardware: "Traditional devices assume users' abilities remain constant - same button sizes, same brightness, same interaction patterns forever. But vision changes, dexterity changes, hearing changes. The best devices adapt as users change - automatically increasing text size when squinting is detected, offering larger touch targets when taps become less precise, providing voice alternatives when typing becomes difficult.",
+                        software: "Most software is designed once and expects users to adapt if their needs change. For older adults, this means abandoning products when they can no longer see the small text, use the tiny buttons, or navigate the complex menus. The best products monitor how users interact and adapt automatically - enlarging elements that get frequent mis-taps, simplifying flows that cause repeated confusion, offering alternative interaction modes when patterns change.",
+                        service: "Many programs offer a single format and expect participants to keep up regardless of changing abilities. But energy levels fluctuate, mobility changes, cognitive processing speeds vary. The best programs offer flexible formats - shorter sessions for those who tire easily, seated alternatives for those with mobility limits, repeated information for those who need processing time - adapting to participants rather than expecting uniform capabilities."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about how your device responds to users' changing abilities. Describe whether the interface adapts as users' needs evolve (vision, dexterity, hearing), or whether users must adapt to fixed settings.",
+                        software: "Think about how your product responds to users' changing abilities. Describe whether interfaces, features, and interactions adapt as users' needs evolve, or whether users must adapt to a fixed design.",
+                        service: "Think about how your program responds to participants' varying abilities. Describe whether activities, formats, and pacing adapt to individual needs and changes, or whether participants must keep up with a fixed structure."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently requires users to manually adjust settings as their needs change. How could it adapt automatically? Think about: What signals indicate changing abilities (frequent mis-taps, squinting, repeated adjustments)? How could the device respond adaptively? What could adjust automatically without user intervention?",
+                        software: "Your product currently has a fixed interface that doesn't adapt. How could it respond to changing user needs? Think about: What usage patterns indicate changing abilities? How could interfaces adjust automatically? What alternative interaction modes could you offer when users struggle?",
+                        service: "Your program currently has a fixed format that participants must adapt to. How could you offer flexible adaptation? Think about: What variations in participant abilities do you observe? How could activities adapt to energy levels, mobility, or processing speeds? What alternatives could you provide?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["adapt", "adjust", "flexible", "responsive", "personalized", "learns", "accommodates", "changes with", "evolves", "customizes automatically", "responds to needs"],
+                        negative: ["fixed", "static", "one size", "same for everyone", "must adjust manually", "rigid", "no flexibility", "users adapt", "unchanging"]
+                    },
+                    feedback: {
+                        low: "Your product has a fixed design that users must adapt to. Consider: How could you detect changing user abilities? What could adapt automatically - text size, button size, interaction modes? How could you make adaptation seamless rather than requiring manual adjustment?",
+                        medium: "You offer some adjustability, but it requires manual changes. Think about: Could you adapt automatically based on usage patterns? How could you make adaptation proactive rather than reactive? What would reduce the burden on users to configure everything?",
+                        high: "Great adaptive approach! Continue exploring how to make adaptation even more seamless and automatic."
+                    }
+                },
+                {
+                    id: "multiple_modalities",
+                    insight: "Age-related changes affect different abilities differently. Products need multiple ways to accomplish tasks - visual, voice, and touch - so users can choose what works for them.",
+                    explanation: {
+                        hardware: "A device that only has tiny buttons excludes people with low vision or tremors. One that only has voice control excludes people with hearing loss or speech difficulties. The best devices offer multiple ways to accomplish every important task - touch the button, speak a command, or use a physical remote. Users can choose the modality that works best for their current abilities and situation.",
+                        software: "An app that requires reading tiny text excludes people with low vision. One that requires precise tapping excludes people with tremors. One that requires typing excludes people with arthritis. The best products offer multiple pathways to every key function - see it, hear it, speak it, touch it with large targets. No single barrier should prevent someone from using the core features.",
+                        service: "A program that requires reading materials excludes participants with vision loss. One that requires quick physical responses excludes those with mobility limitations. One that requires processing complex verbal instructions excludes those with hearing loss. The best programs offer information and activities through multiple channels - visual, verbal, hands-on - so everyone can participate regardless of their specific abilities."
+                    },
+                    reflectionQuestion: {
+                        hardware: "Think about how users interact with your device. Describe the different modalities available (touch, voice, physical buttons, visual feedback, audio feedback) and whether key functions can be accomplished through multiple methods.",
+                        software: "Think about how users interact with your product. Describe whether key functions can be accomplished through multiple methods (reading vs listening, typing vs speaking, tapping vs voice commands), or whether there's only one way to interact.",
+                        service: "Think about how participants engage with your program. Describe whether information and activities are available through multiple channels (visual, verbal, hands-on), or whether there's only one format."
+                    },
+                    improvementQuestion: {
+                        hardware: "Your device currently relies primarily on one interaction method. How could you add multiple modalities? Think about: What are the key functions users need? How could each be accomplished through voice, touch, and physical controls? What would ensure no single barrier prevents use?",
+                        software: "Your product currently relies primarily on one interaction method. How could you add multiple modalities? Think about: What are the key functions users need? How could each be accomplished through different means - visual, voice, touch with large targets? What would remove single points of failure?",
+                        service: "Your program currently delivers content primarily one way. How could you add multiple modalities? Think about: What are the key concepts and activities? How could they be experienced visually, verbally, and kinesthetically? What would ensure everyone can participate?"
+                    },
+                    alignmentKeywords: {
+                        positive: ["multiple ways", "alternative", "voice", "visual", "touch", "audio", "different methods", "choose how", "options", "modalities", "accessible through", "various paths"],
+                        negative: ["only one way", "must", "required to", "no alternative", "single method", "can't otherwise", "limited to", "exclusively"]
+                    },
+                    feedback: {
+                        low: "Your product seems to offer only one way to interact. Consider: What happens when users can't see small text, or can't tap precisely, or can't hear audio? How could you offer voice alternatives? Visual alternatives? Touch alternatives with larger targets?",
+                        medium: "You offer some alternatives, but not comprehensively. Think about: Can EVERY key function be accomplished multiple ways? Are alternatives equally capable, or are some 'second-class'? How could you make multimodality more complete?",
+                        high: "Great multimodal design! Continue exploring how to make all alternatives equally powerful and easy to discover."
+                    }
+                }
+            ]
+        };
+
+        // ===== ALL PRINCIPLES =====
+        const ALL_PRINCIPLES = {
+            "Learning Infrastructure": "Supporting users in building confidence and competence",
+            "Agency and Autonomy": "Empowering users with control and self-direction",
+            "Holistic Wellbeing": "Supporting health, social connection, and purpose",
+            "Meaningful Engagement": "Designing for intrinsic motivation, not manipulation",
+            "Adaptation and Accessibility": "Technology that adapts to users, not vice versa"
+        };
+
+        // ===== STATE =====
+        let state = {
+            stage: 'welcome',
+            productName: '',
+            productDescription: '',
+            productType: '',
+            productCategories: [],
+            engagementPattern: '',
+            keyFunctions: [],
+            personalizationLevel: '',
+            recommendedPrinciples: [],
+            currentPrincipleIndex: 0,
+            currentInsightIndex: 0,
+            currentAlignment: 0,
+            reflectionAttempts: 0,
+            conversationLog: [] // Store all interactions for report
+        };
+
+        // ===== DOM =====
+        const chatContainer = document.getElementById('chatContainer');
+        const inputArea = document.getElementById('inputArea');
+        const textInput = document.getElementById('textInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const inputLabel = document.getElementById('inputLabel');
+
+        // ===== UTILITIES =====
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        }
+
+        function addMessage(text, type = 'bot', delay = 0) {
+            setTimeout(() => {
+                const message = document.createElement('div');
+                message.className = `message ${type}`;
+                message.innerHTML = `
+                    <div class="avatar">${type === 'bot' ? '🎓' : '👤'}</div>
+                    <div class="bubble">${text}</div>
+                `;
+                chatContainer.appendChild(message);
+                scrollToBottom();
+            }, delay);
+        }
+
+        function showTyping() {
+            const typing = document.createElement('div');
+            typing.className = 'message bot';
+            typing.id = 'typing-indicator';
+            typing.innerHTML = `
+                <div class="avatar">🎓</div>
+                <div class="bubble">
+                    <div class="typing">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(typing);
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        function showTextInput(labelText) {
+            inputLabel.textContent = labelText;
+            inputArea.style.display = 'flex';
+            textInput.focus();
+        }
+
+        function hideInput() {
+            inputArea.style.display = 'none';
+            textInput.value = '';
+        }
+
+        function getContextType() {
+            if (state.productType.includes('Hardware')) return 'hardware';
+            if (state.productType.includes('Service')) return 'service';
+            return 'software';
+        }
+
+        function calculateAlignment(userResponse, keywords) {
+            const response = userResponse.toLowerCase();
+            let positiveCount = 0;
+            let negativeCount = 0;
+            
+            keywords.positive.forEach(keyword => {
+                if (response.includes(keyword.toLowerCase())) {
+                    positiveCount++;
+                }
+            });
+            
+            keywords.negative.forEach(keyword => {
+                if (response.includes(keyword.toLowerCase())) {
+                    negativeCount++;
+                }
+            });
+            
+            const totalPositive = keywords.positive.length;
+            const score = Math.max(0, Math.min(100, (positiveCount / totalPositive * 100) - (negativeCount * 10)));
+            
+            return Math.round(score);
+        }
+
+        function getFeedback(alignment, feedbackOptions) {
+            if (alignment < 20) return feedbackOptions.low;
+            if (alignment < 40) return feedbackOptions.medium;
+            return feedbackOptions.high;
+        }
+
+        function getRecommendedPrinciples() {
+            const recommended = [];
+            
+            // Adaptation and Accessibility - for assistive tech or physical assistance
+            if (state.productCategories.some(cat => cat.includes('Assistive')) || 
+                state.keyFunctions.includes('Physical assistance (mobility, hearing, vision)')) {
+                recommended.push('Adaptation and Accessibility');
+            }
+            
+            // Agency and Autonomy - universal principle, always include
+            recommended.push('Agency and Autonomy');
+            
+            // Learning Infrastructure - for education, productivity, or complex products
+            if (state.productCategories.some(cat => cat.includes('Learning')) ||
+                state.productCategories.some(cat => cat.includes('Productivity')) ||
+                state.keyFunctions.includes('Skill building/learning')) {
+                recommended.push('Learning Infrastructure');
+            }
+            
+            // Holistic Wellbeing - for social, health, or wellness products
+            if (state.productCategories.some(cat => cat.includes('Social')) ||
+                state.productCategories.some(cat => cat.includes('Health')) ||
+                state.productCategories.some(cat => cat.includes('Fitness')) ||
+                state.keyFunctions.includes('Social connection/communication')) {
+                recommended.push('Holistic Wellbeing');
+            }
+            
+            // Meaningful Engagement - for entertainment, content delivery, or extended sessions
+            if (state.productCategories.some(cat => cat.includes('Entertainment')) ||
+                state.keyFunctions.includes('Entertainment/engagement') ||
+                state.keyFunctions.includes('Information/content delivery') ||
+                state.engagementPattern.includes('Extended active sessions')) {
+                recommended.push('Meaningful Engagement');
+            }
+            
+            // Ensure at least 2 principles
+            if (recommended.length === 1) {
+                recommended.push('Learning Infrastructure');
+            }
+            
+            // Return first 3 most relevant principles
+            return recommended.slice(0, 3);
+        }
+
+        function logInteraction(type, data) {
+            state.conversationLog.push({
+                timestamp: new Date().toISOString(),
+                type: type,
+                data: data
+            });
+        }
+
+        // ===== CONVERSATION FLOW =====
+        function startConversation() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage("Welcome! 👋 I'm so glad you're here.<br><br>I'm your AgeTech Design Learning Assistant. Together, we'll explore evidence-based insights from research with older adults and AgeTech experts. I'll share insights one at a time and help you think deeply about how each principle applies to your specific product.<br><br>This is a conversation, not a test. My goal is to help you learn and reflect, with personalized feedback along the way.");
+                
+                setTimeout(() => {
+                    showTyping();
+                    setTimeout(() => {
+                        hideTyping();
+                        addMessage("Let's start! What's your product called?");
+                        showTextInput("Product name");
+                        state.stage = 'product-name';
+                    }, 1500);
+                }, 1500);
+            }, 1000);
+        }
+
+        function handleProductName(name) {
+            state.productName = name;
+            addMessage(name, 'user');
+            hideInput();
+            logInteraction('product_name', name);
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage(`Great! Now tell me briefly about ${name}. What does it do and who uses it?`);
+                showTextInput("Product description");
+                state.stage = 'product-description';
+            }, 1000);
+        }
+
+        function handleProductDescription(description) {
+            state.productDescription = description;
+            addMessage(description, 'user');
+            hideInput();
+            logInteraction('product_description', description);
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage(`Perfect! To personalize this for ${state.productName}, I need to understand a bit more. I'll ask 5 quick questions.`);
+                
+                setTimeout(() => {
+                    startSurvey();
+                }, 2000);
+            }, 1000);
+        }
+
+        function startSurvey() {
+            showSurveyQuestion1();
+        }
+
+        function showSurveyQuestion1() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                // QUESTION ON TOP
+                questionSection.innerHTML = '<h3>Question 1 of 5: What type of product is this?</h3>';
+                
+                const radioGroup = document.createElement('div');
+                radioGroup.className = 'radio-group';
+                
+                const options = [
+                    "Hardware device (physical product like hearing aid, fitness tracker)",
+                    "Mobile/tablet app",
+                    "Web platform",
+                    "Service/program (in-person or virtual)",
+                    "Hybrid (hardware + software)"
+                ];
+                
+                options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'radio-label';
+                    label.innerHTML = `
+                        <input type="radio" name="q1" value="${option}">
+                        <span>${option}</span>
+                    `;
+                    radioGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(radioGroup);
+                
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next →';
+                nextBtn.style.marginTop = '16px';
+                nextBtn.onclick = () => {
+                    const selected = document.querySelector('input[name="q1"]:checked');
+                    if (selected) {
+                        state.productType = selected.value;
+                        addMessage(selected.value, 'user');
+                        logInteraction('survey_q1', selected.value);
+                        showSurveyQuestion2();
+                    }
+                };
+                questionSection.appendChild(nextBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function showSurveyQuestion2() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                // QUESTION ON TOP
+                questionSection.innerHTML = '<h3>Question 2 of 5: Which categories describe your product? (Select all that apply)</h3>';
+                
+                const checkboxGroup = document.createElement('div');
+                checkboxGroup.className = 'checkbox-group';
+                
+                const options = [
+                    "Health/Medical device",
+                    "Assistive technology (hearing, vision, mobility aids)",
+                    "Social/Communication",
+                    "Learning/Education",
+                    "Productivity/Task management",
+                    "Entertainment/Leisure",
+                    "Fitness/Wellness"
+                ];
+                
+                options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-label';
+                    label.innerHTML = `
+                        <input type="checkbox" value="${option}">
+                        <span>${option}</span>
+                    `;
+                    checkboxGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(checkboxGroup);
+                
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next →';
+                nextBtn.style.marginTop = '16px';
+                nextBtn.onclick = () => {
+                    const selected = Array.from(checkboxGroup.querySelectorAll('input:checked')).map(cb => cb.value);
+                    if (selected.length > 0) {
+                        state.productCategories = selected;
+                        addMessage(selected.join(', '), 'user');
+                        logInteraction('survey_q2', selected);
+                        showSurveyQuestion3();
+                    }
+                };
+                questionSection.appendChild(nextBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function showSurveyQuestion3() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                questionSection.innerHTML = '<h3>Question 3 of 5: How do users interact with your product?</h3>';
+                
+                const radioGroup = document.createElement('div');
+                radioGroup.className = 'radio-group';
+                
+                const options = [
+                    "Wear it / Use it passively (minimal interaction needed)",
+                    "Set it up once, then it works automatically",
+                    "Use it regularly but briefly (quick tasks, check-ins)",
+                    "Extended active sessions (classes, workouts, deep work)",
+                    "Ongoing collaboration with others (social features)"
+                ];
+                
+                options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'radio-label';
+                    label.innerHTML = `
+                        <input type="radio" name="q3" value="${option}">
+                        <span>${option}</span>
+                    `;
+                    radioGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(radioGroup);
+                
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next →';
+                nextBtn.style.marginTop = '16px';
+                nextBtn.onclick = () => {
+                    const selected = document.querySelector('input[name="q3"]:checked');
+                    if (selected) {
+                        state.engagementPattern = selected.value;
+                        addMessage(selected.value, 'user');
+                        logInteraction('survey_q3', selected.value);
+                        showSurveyQuestion4();
+                    }
+                };
+                questionSection.appendChild(nextBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function showSurveyQuestion4() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                questionSection.innerHTML = '<h3>Question 4 of 5: What are the primary functions? (Check all that apply)</h3>';
+                
+                const checkboxGroup = document.createElement('div');
+                checkboxGroup.className = 'checkbox-group';
+                
+                const options = [
+                    "Physical assistance (mobility, hearing, vision)",
+                    "Information/content delivery",
+                    "Social connection/communication",
+                    "Skill building/learning",
+                    "Data tracking/monitoring",
+                    "Entertainment/engagement",
+                    "Task completion/productivity"
+                ];
+                
+                options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-label';
+                    label.innerHTML = `
+                        <input type="checkbox" value="${option}">
+                        <span>${option}</span>
+                    `;
+                    checkboxGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(checkboxGroup);
+                
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next →';
+                nextBtn.style.marginTop = '16px';
+                nextBtn.onclick = () => {
+                    const selected = Array.from(checkboxGroup.querySelectorAll('input:checked')).map(cb => cb.value);
+                    if (selected.length > 0) {
+                        state.keyFunctions = selected;
+                        addMessage(selected.join(', '), 'user');
+                        logInteraction('survey_q4', selected);
+                        showSurveyQuestion5();
+                    }
+                };
+                questionSection.appendChild(nextBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function showSurveyQuestion5() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                questionSection.innerHTML = '<h3>Question 5 of 5: How does your product adapt to individual users?</h3>';
+                
+                const radioGroup = document.createElement('div');
+                radioGroup.className = 'radio-group';
+                
+                const options = [
+                    "Same experience for everyone (no personalization)",
+                    "Users can adjust a few basic options (like font size, volume)",
+                    "Users create detailed personal profiles (preferences, goals, settings)",
+                    "Product learns from user behavior and adapts automatically",
+                    "AI-powered personalization (recommendations, content, features)"
+                ];
+                
+                options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'radio-label';
+                    label.innerHTML = `
+                        <input type="radio" name="q5" value="${option}">
+                        <span>${option}</span>
+                    `;
+                    radioGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(radioGroup);
+                
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Complete Survey →';
+                nextBtn.style.marginTop = '16px';
+                nextBtn.onclick = () => {
+                    const selected = document.querySelector('input[name="q5"]:checked');
+                    if (selected) {
+                        state.personalizationLevel = selected.value;
+                        addMessage(selected.value, 'user');
+                        logInteraction('survey_q5', selected.value);
+                        completeSurvey();
+                    }
+                };
+                questionSection.appendChild(nextBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function completeSurvey() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage(`Perfect! Based on what you've shared about ${state.productName}, I've identified the most relevant design principles.`);
+                
+                setTimeout(() => {
+                    const recommended = getRecommendedPrinciples();
+                    state.recommendedPrinciples = recommended;
+                    state.currentPrincipleIndex = 0;
+                    
+                    showTyping();
+                    setTimeout(() => {
+                        hideTyping();
+                        addMessage(`Let's start with: <strong>${recommended[0]}</strong>. This principle is most relevant for your product.`);
+                        
+                        setTimeout(() => {
+                            addMessage("Ready to explore? Let's dive into the first insight.");
+                            setTimeout(() => {
+                                state.currentInsightIndex = 0;
+                                showNextInsight();
+                            }, 2000);
+                        }, 1500);
+                    }, 1000);
+                }, 1500);
+            }, 1000);
+        }
+
+        function showNextInsight() {
+            if (state.currentPrincipleIndex >= state.recommendedPrinciples.length) {
+                // No more principles to explore
+                showTyping();
+                setTimeout(() => {
+                    hideTyping();
+                    addMessage("You've explored all recommended principles!");
+                    setTimeout(() => {
+                        showFinalNavigation();
+                    }, 1500);
+                }, 1000);
+                return;
+            }
+
+            const principleName = state.recommendedPrinciples[state.currentPrincipleIndex];
+            const insights = INSIGHTS_DB[principleName];
+            
+            if (!insights || state.currentInsightIndex >= insights.length) {
+                // Move to next principle
+                state.currentPrincipleIndex++;
+                state.currentInsightIndex = 0;
+                showNextInsight();
+                return;
+            }
+
+            state.reflectionAttempts = 0;
+
+            const insightData = insights[state.currentInsightIndex];
+            const contextType = getContextType();
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                if (state.currentInsightIndex === 0) {
+                    addMessage(`<strong style="font-size: 18px; color: var(--primary);">📚 ${principleName}</strong>`);
+                    setTimeout(() => presentInsight(), 800);
+                } else {
+                    presentInsight();
+                }
+                
+                function presentInsight() {
+                    showTyping();
+                    setTimeout(() => {
+                        hideTyping();
+                        
+                        const insightCard = document.createElement('div');
+                        insightCard.className = 'insight-card';
+                        insightCard.innerHTML = `
+                            <h4>💡 Research Insight</h4>
+                            <p>${insightData.insight}</p>
+                        `;
+                        chatContainer.appendChild(insightCard);
+                        scrollToBottom();
+                        
+                        logInteraction('insight_shown', {
+                            principle: principleName,
+                            insight: insightData.insight
+                        });
+                        
+                        setTimeout(() => {
+                            showTyping();
+                            setTimeout(() => {
+                                hideTyping();
+                                const explanation = insightData.explanation[contextType] || insightData.explanation.software;
+                                addMessage(`<strong>What this means for ${state.productName}:</strong><br><br>${explanation}`);
+                                
+                                setTimeout(() => {
+                                    showEvaluationQuestion(insightData, principleName, contextType);
+                                }, 1500);
+                            }, 1000);
+                        }, 800);
+                    }, 1000);
+                }
+            }, 800);
+        }
+
+        function showEvaluationQuestion(insightData, principleName, contextType) {
+            const evalQ = EVALUATION_QUESTIONS[principleName]?.[insightData.id];
+            
+            if (!evalQ) {
+                // No evaluation question, go to reflection
+                askReflectionQuestion(insightData, contextType);
+                return;
+            }
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                const questionSection = document.createElement('div');
+                questionSection.className = 'question-section';
+                
+                // QUESTION ON TOP
+                questionSection.innerHTML = `<h3>${evalQ.question}</h3>`;
+                
+                const radioGroup = document.createElement('div');
+                radioGroup.className = 'radio-group';
+                
+                evalQ.options.forEach((option, index) => {
+                    const label = document.createElement('label');
+                    label.className = 'radio-label';
+                    label.innerHTML = `
+                        <input type="radio" name="eval" value="${index}">
+                        <span>${option.text}</span>
+                    `;
+                    radioGroup.appendChild(label);
+                });
+                
+                questionSection.appendChild(radioGroup);
+                
+                const submitBtn = document.createElement('button');
+                submitBtn.textContent = 'Submit';
+                submitBtn.style.marginTop = '16px';
+                submitBtn.onclick = () => {
+                    const selected = document.querySelector('input[name="eval"]:checked');
+                    if (selected) {
+                        const selectedOption = evalQ.options[selected.value];
+                        addMessage(selectedOption.text, 'user');
+                        
+                        logInteraction('evaluation_answer', {
+                            principle: principleName,
+                            question: evalQ.question,
+                            answer: selectedOption.text,
+                            points: selectedOption.points
+                        });
+                        
+                        // Check if answer is negative (0 points)
+                        if (selectedOption.points === 0) {
+                            askImprovementQuestion(insightData, principleName, contextType);
+                        } else {
+                            askReflectionQuestion(insightData, contextType);
+                        }
+                    }
+                };
+                questionSection.appendChild(submitBtn);
+                
+                chatContainer.appendChild(questionSection);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function askImprovementQuestion(insightData, principleName, contextType) {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                const improvementQ = insightData.improvementQuestion[contextType] || insightData.improvementQuestion.software;
+                addMessage(`<strong>Let's think about improvement:</strong><br><br>${improvementQ}`);
+                
+                setTimeout(() => {
+                    showTextInput("How could you add this feature?");
+                    state.stage = 'improvement';
+                    state.currentInsightData = insightData;
+                    state.currentPrinciple = principleName;
+                    // currentInsightIndex is already set from showNextInsight
+                }, 1000);
+            }, 1000);
+        }
+
+        function handleImprovementResponse(response) {
+            const insightData = state.currentInsightData;
+            const principleName = state.currentPrinciple;
+            
+            addMessage(response, 'user');
+            hideInput();
+            
+            logInteraction('improvement_response', {
+                principle: principleName,
+                response: response,
+                insightIndex: state.currentInsightIndex
+            });
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage("Thank you for thinking about how to improve! These ideas will be included in your final report.");
+                
+                setTimeout(() => {
+                    showInsightNavigation();
+                }, 1500);
+            }, 1000);
+        }
+
+        function askReflectionQuestion(insightData, contextType) {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                const question = insightData.reflectionQuestion[contextType] || insightData.reflectionQuestion.software;
+                addMessage(`<strong>Now reflect on ${state.productName}:</strong><br><br>${question}`);
+                
+                setTimeout(() => {
+                    showTextInput("Your reflection");
+                    state.stage = 'reflection';
+                    state.currentInsightData = insightData;
+                }, 1000);
+            }, 1000);
+        }
+
+        function handleReflection(response) {
+            const insightData = state.currentInsightData;
+            addMessage(response, 'user');
+            hideInput();
+            
+            state.reflectionAttempts++;
+            
+            const alignment = calculateAlignment(response, insightData.alignmentKeywords);
+            state.currentAlignment = alignment;
+            
+            logInteraction('reflection_response', {
+                principle: state.recommendedPrinciples[state.currentPrincipleIndex],
+                response: response,
+                alignment: alignment,
+                attempt: state.reflectionAttempts
+            });
+            
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                
+                if (alignment >= 40) {
+                    // PASS - threshold met
+                    const feedbackCard = document.createElement('div');
+                    feedbackCard.className = 'feedback-card success';
+                    feedbackCard.innerHTML = `
+                        <h4>✅ Great reflection!</h4>
+                        <p>You've thought about how this insight applies to your product.</p>
+                    `;
+                    chatContainer.appendChild(feedbackCard);
+                    scrollToBottom();
+                    
+                    setTimeout(() => {
+                        showInsightNavigation();
+                    }, 1500);
+                } else {
+                    // FAIL - show feedback and Continue Anyway button
+                    const feedbackCard = document.createElement('div');
+                    feedbackCard.className = 'feedback-card';
+                    
+                    const feedbackText = getFeedback(alignment, insightData.feedback);
+                    
+                    feedbackCard.innerHTML = `
+                        <h4>💭 Think deeper</h4>
+                        <p>${feedbackText}</p>
+                    `;
+                    chatContainer.appendChild(feedbackCard);
+                    scrollToBottom();
+                    
+                    setTimeout(() => {
+                        showTyping();
+                        setTimeout(() => {
+                            hideTyping();
+                            addMessage("Would you like to refine your reflection, or continue to the next step?");
+                            
+                            const buttonGroup = document.createElement('div');
+                            buttonGroup.className = 'button-group';
+                            
+                            const refineBtn = document.createElement('button');
+                            refineBtn.textContent = 'Refine My Reflection';
+                            refineBtn.onclick = () => {
+                                showTextInput("Reflect again with more details");
+                            };
+                            buttonGroup.appendChild(refineBtn);
+                            
+                            const continueBtn = document.createElement('button');
+                            continueBtn.className = 'btn-continue';
+                            continueBtn.textContent = 'Continue Anyway';
+                            continueBtn.onclick = () => {
+                                showInsightNavigation();
+                            };
+                            buttonGroup.appendChild(continueBtn);
+                            
+                            chatContainer.appendChild(buttonGroup);
+                            scrollToBottom();
+                        }, 1000);
+                    }, 1500);
+                }
+            }, 1500);
+        }
+
+        function showInsightNavigation() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage("What would you like to do next?");
+                
+                const buttonGroup = document.createElement('div');
+                buttonGroup.className = 'button-group';
+                
+                // Check if there are more insights in current principle
+                const currentPrincipleName = state.recommendedPrinciples[state.currentPrincipleIndex];
+                const currentInsights = INSIGHTS_DB[currentPrincipleName];
+                const hasMoreInsights = state.currentInsightIndex + 1 < (currentInsights ? currentInsights.length : 0);
+                
+                if (hasMoreInsights) {
+                    const nextInsightBtn = document.createElement('button');
+                    nextInsightBtn.textContent = `Next Insight in ${currentPrincipleName}`;
+                    nextInsightBtn.onclick = () => {
+                        state.currentInsightIndex++;
+                        showNextInsight();
+                    };
+                    buttonGroup.appendChild(nextInsightBtn);
+                }
+                
+                const nextPrincipleBtn = document.createElement('button');
+                nextPrincipleBtn.className = 'btn-secondary';
+                nextPrincipleBtn.textContent = 'Explore Next Principle';
+                nextPrincipleBtn.onclick = () => {
+                    state.currentPrincipleIndex++;
+                    state.currentInsightIndex = 0;
+                    showNextInsight();
+                };
+                buttonGroup.appendChild(nextPrincipleBtn);
+                
+                const endBtn = document.createElement('button');
+                endBtn.className = 'btn-secondary';
+                endBtn.textContent = 'End & Generate Report';
+                endBtn.onclick = () => {
+                    generateReport();
+                };
+                buttonGroup.appendChild(endBtn);
+                
+                chatContainer.appendChild(buttonGroup);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function showFinalNavigation() {
+            const buttonGroup = document.createElement('div');
+            buttonGroup.className = 'button-group';
+            
+            const endBtn = document.createElement('button');
+            endBtn.textContent = 'Generate Final Report';
+            endBtn.onclick = () => {
+                generateReport();
+            };
+            buttonGroup.appendChild(endBtn);
+            
+            chatContainer.appendChild(buttonGroup);
+            scrollToBottom();
+        }
+
+        function generateReport() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage("Generating your personalized learning report...");
+                
+                setTimeout(() => {
+                    const reportDiv = document.createElement('div');
+                    reportDiv.className = 'report-container';
+                    
+                    // Overall header (purple gradient like evaluation tool)
+                    let reportHTML = `
+                        <div class="report-overall-header">
+                            <h2>${state.productName}</h2>
+                            <p class="report-description">${state.productDescription}</p>
+                            <p class="report-type"><strong>Product Type:</strong> ${state.productType}</p>
+                            <p class="report-date"><strong>Date:</strong> ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        </div>
+                        
+                        <div class="report-summary">
+                            <h3>Principles Explored</h3>
+                            <p>You explored <strong>${Object.keys(groupInteractionsByPrinciple()).length}</strong> design principles with interactive learning and reflection.</p>
+                        </div>
+                    `;
+                    
+                    // Group interactions by principle
+                    const principlesExplored = groupInteractionsByPrinciple();
+                    
+                    // Generate report for each principle
+                    Object.keys(principlesExplored).forEach(principle => {
+                        const data = principlesExplored[principle];
+                        
+                        reportHTML += `
+                            <div class="report-principle-card">
+                                <div class="report-principle-header">
+                                    <div class="report-principle-name">${principle}</div>
+                                    <div class="report-badge">${data.insights.length} Insight${data.insights.length > 1 ? 's' : ''}</div>
+                                </div>
+                        `;
+                        
+                        // Show each insight that was explored
+                        data.insights.forEach((insight, idx) => {
+                            reportHTML += `
+                                <div class="report-insight-section">
+                                    <h4 class="report-insight-title">💡 Insight ${idx + 1}: ${getInsightTitle(insight)}</h4>
+                                    <div class="report-insight-text">"${insight}"</div>
+                            `;
+                            
+                            // Find corresponding evaluation answer
+                            const evaluation = data.evaluations.find(e => e.insightIndex === idx);
+                            if (evaluation) {
+                                reportHTML += `
+                                    <div class="report-eval-section">
+                                        <div class="report-section-label">Your Evaluation:</div>
+                                        <div class="report-eval-answer">${evaluation.answer}</div>
+                                    </div>
+                                `;
+                            }
+                            
+                            // Find corresponding reflection
+                            const reflection = data.reflections.find(r => r.insightIndex === idx);
+                            if (reflection) {
+                                reportHTML += `
+                                    <div class="report-reflection-section">
+                                        <div class="report-section-label">Your Reflection:</div>
+                                        <div class="report-reflection-text">${reflection.response}</div>
+                                        ${reflection.alignment >= 40 ? 
+                                            '<div class="report-alignment-good">✓ Strong alignment with principle</div>' : 
+                                            '<div class="report-alignment-moderate">○ Areas for growth identified</div>'
+                                        }
+                                    </div>
+                                `;
+                            }
+                            
+                            // Find corresponding improvement idea
+                            const improvement = data.improvements.find(i => i.insightIndex === idx);
+                            if (improvement) {
+                                reportHTML += `
+                                    <div class="report-improvement-section">
+                                        <div class="report-section-label">Improvement Ideas:</div>
+                                        <div class="report-improvement-text">${improvement.response}</div>
+                                    </div>
+                                `;
+                            }
+                            
+                            reportHTML += `</div>`; // Close insight section
+                        });
+                        
+                        reportHTML += `</div>`; // Close principle card
+                    });
+                    
+                    // Next steps section
+                    reportHTML += `
+                        <div class="report-next-steps">
+                            <h3>📋 Next Steps</h3>
+                            <p>Based on your exploration and reflections, consider:</p>
+                            <ul>
+                                <li>Review your responses and identify quick wins you can implement immediately</li>
+                                <li>Share these insights with your team and discuss prioritization</li>
+                                <li>Choose 1-2 high-impact improvements to prototype and test with older adult users</li>
+                                <li>Return to this framework periodically as your product evolves</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="report-actions">
+                            <button onclick="window.print()" class="report-print-btn">🖨️ Print Report</button>
+                            <button onclick="copyReportText()" class="report-copy-btn">📋 Copy Text</button>
+                        </div>
+                        
+                        <div class="report-footer">
+                            <p><strong>Framework:</strong> Evidence-Based AgeTech Design Principles</p>
+                            <p><strong>Research:</strong> Derived from expert interviews and literature review</p>
+                            <p><strong>Experts:</strong> Brittne Kakulla, PhD (AARP) • Nathaniel Farouz (Sindora Keppel) • Neil D'Souza (GetSetUp)</p>
+                        </div>
+                    `;
+                    
+                    reportDiv.innerHTML = reportHTML;
+                    chatContainer.appendChild(reportDiv);
+                    scrollToBottom();
+                }, 2000);
+            }, 1000);
+        }
+
+        function groupInteractionsByPrinciple() {
+            const principlesExplored = {};
+            
+            // Track current insight index per principle
+            const insightCounters = {};
+            
+            state.conversationLog.forEach(log => {
+                if (log.type === 'insight_shown') {
+                    const principle = log.data.principle;
+                    if (!principlesExplored[principle]) {
+                        principlesExplored[principle] = {
+                            insights: [],
+                            evaluations: [],
+                            reflections: [],
+                            improvements: []
+                        };
+                        insightCounters[principle] = 0;
+                    }
+                    principlesExplored[principle].insights.push(log.data.insight);
+                } else if (log.type === 'evaluation_answer') {
+                    const principle = log.data.principle;
+                    if (principlesExplored[principle]) {
+                        const insightIndex = principlesExplored[principle].insights.length - 1;
+                        principlesExplored[principle].evaluations.push({
+                            question: log.data.question,
+                            answer: log.data.answer,
+                            points: log.data.points,
+                            insightIndex: insightIndex
+                        });
+                    }
+                } else if (log.type === 'reflection_response') {
+                    const principle = log.data.principle;
+                    if (principlesExplored[principle]) {
+                        const insightIndex = principlesExplored[principle].insights.length - 1;
+                        principlesExplored[principle].reflections.push({
+                            response: log.data.response,
+                            alignment: log.data.alignment,
+                            insightIndex: insightIndex
+                        });
+                    }
+                } else if (log.type === 'improvement_response') {
+                    const principle = log.data.principle;
+                    if (principlesExplored[principle]) {
+                        const insightIndex = log.data.insightIndex !== undefined ? log.data.insightIndex : principlesExplored[principle].insights.length - 1;
+                        principlesExplored[principle].improvements.push({
+                            response: log.data.response,
+                            insightIndex: insightIndex
+                        });
+                    }
+                }
+            });
+            
+            return principlesExplored;
+        }
+
+        function getInsightTitle(insightText) {
+            // Extract first few words as title
+            const words = insightText.split(' ');
+            if (words.length <= 8) return insightText;
+            return words.slice(0, 8).join(' ') + '...';
+        }
+
+        function copyReportText() {
+            const reportDiv = document.querySelector('.report-container');
+            const textContent = reportDiv.innerText;
+            navigator.clipboard.writeText(textContent).then(() => {
+                alert('Report copied to clipboard!');
+            });
+        }
+
+        // ===== EVENT LISTENERS =====
+        sendBtn.addEventListener('click', () => {
+            const value = textInput.value.trim();
+            if (!value) return;
+
+            if (state.stage === 'product-name') {
+                handleProductName(value);
+            } else if (state.stage === 'product-description') {
+                handleProductDescription(value);
+            } else if (state.stage === 'reflection') {
+                handleReflection(value);
+            } else if (state.stage === 'improvement') {
+                handleImprovementResponse(value);
+            }
+        });
+
+        textInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        // ===== START =====
+        startConversation();
+    </script>
+</body>
+</html>
